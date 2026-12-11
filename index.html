@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Verdant Ruins — Enchanted Forest Platformer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="Verdant Ruins 2D Platformer"></canvas>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="hud-card player-vitals">
+          <div class="vitals-header">
+            <div class="hearts-row" id="hud-hearts" aria-label="Health"></div>
+            <span class="climate-pill" id="hud-climate">☀ Sunlit Glade</span>
+          </div>
+          <div class="meters-row">
+            <div class="meter-group" title="Dash Stamina">
+              <span class="meter-label">DASH</span>
+              <div class="meter-track"><div class="meter-fill dash-fill" id="hud-dash"></div></div>
+            </div>
+            <div class="powerup-badges" id="hud-powerups"></div>
+          </div>
+        </div>
+
+        <div class="hud-card quest-panel">
+          <div class="panel-header">
+            <span class="panel-title">LEVEL QUESTS</span>
+            <span class="level-badge" id="hud-level-name">1. Emerald Glade</span>
+          </div>
+          <ul class="quest-list" id="hud-quests"></ul>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div class="boss-bar hidden" id="boss-bar">
+          <div class="boss-name-row">
+            <span id="boss-name">LORD MALAKOR — FALLEN GUARDIAN</span>
+            <span id="boss-phase">PHASE I</span>
+          </div>
+          <div class="boss-track">
+            <div class="boss-fill" id="boss-hp-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-card score-card">
+          <div class="stat-row">
+            <div class="stat-item">
+              <span class="stat-label">SCORE</span>
+              <span class="stat-value" id="hud-score">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">GEMS</span>
+              <span class="stat-value gem-val" id="hud-gems">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">TIME</span>
+              <span class="stat-value" id="hud-time">00:00</span>
+            </div>
+          </div>
+          <div class="combo-banner hidden" id="hud-combo">COMBO x2</div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="icon-btn" id="btn-upgrades" title="Upgrade Shrine">✦ Upgrades</button>
+          <button class="icon-btn" id="btn-custom-bg" title="Upload Custom Background Image">🖼 BG</button>
+          <button class="icon-btn" id="btn-hud-controls" title="Customize Controls">⚙ Controls</button>
+          <button class="icon-btn" id="btn-touch-toggle" title="Toggle Touch Controls">📱</button>
+          <button class="icon-btn" id="btn-mute" title="Toggle Audio">🔊</button>
+          <button class="icon-btn" id="btn-pause" title="Pause">⏸</button>
+        </div>
+        <input type="file" id="input-custom-bg" accept="image/*" class="hidden" />
+      </div>
+
+      <!-- Bottom Tactical Bar: Weapons + Abilities + Dynamic Key Hint -->
+      <div class="hud-bottom-dock">
+        <div class="dock-left">
+          <div class="weapon-bar" id="hud-weapons" aria-label="Weapons"></div>
+          <div class="ability-bar" id="hud-abilities" aria-label="Abilities"></div>
+        </div>
+
+        <div class="dock-right">
+          <div class="key-indicator hidden" id="hud-keys">🗝 Golden Key</div>
+          <div class="controls-pill" id="hud-controls-hint"></div>
+        </div>
+      </div>
+
+      <!-- Toast banner for checkpoints, climate shifts, weapons, quests -->
+      <div class="toast-banner hidden" id="toast-banner"></div>
+    </div>
+
+    <!-- TITLE SCREEN OVERLAY -->
+    <div id="screen-title" class="overlay-screen">
+      <div class="title-card">
+        <div class="eyebrow">ENCHANTED FOREST &amp; ANCIENT RUINS</div>
+        <h1 class="game-title">VERDANT RUINS</h1>
+        <p class="game-subtitle">
+          Explore shifting climates through ancient realm doors, discover magical weapons,
+          battle rival warriors and mages, and confront Lord Malakor.
+        </p>
+
+        <div class="title-actions">
+          <button class="btn-primary" id="btn-play">▶ Play Adventure</button>
+          <button class="btn-secondary" id="btn-level-select">🗺 Select Stage</button>
+          <button class="btn-secondary" id="btn-title-upgrades">✦ Upgrades</button>
+          <button class="btn-secondary" id="btn-title-controls">⚙ Controls</button>
+        </div>
+
+        <div class="feature-chips">
+          <span>⚔ 7 Level-Specific Weapons</span>
+          <span>✨ 3 Guardian Abilities</span>
+          <span>🌦 Forest, Castle, Aurora &amp; Volcano</span>
+          <span>📱 Desktop &amp; Mobile Touch</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT OVERLAY -->
+    <div id="screen-levels" class="overlay-screen hidden">
+      <div class="modal-card wide-modal">
+        <div class="modal-header">
+          <h2>Choose Your Realm</h2>
+          <button class="close-btn" data-close="screen-levels">✕</button>
+        </div>
+        <div class="levels-grid" id="levels-grid"></div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="btn-levels-back">Back to Title</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPGRADE SHRINE OVERLAY -->
+    <div id="screen-upgrades" class="overlay-screen hidden">
+      <div class="modal-card wide-modal">
+        <div class="modal-header">
+          <div>
+            <h2>✦ Ancient Upgrade Shrine</h2>
+            <p class="modal-sub">Spend collected Gems to permanently empower your Guardian.</p>
+          </div>
+          <div class="bank-pill">💎 <span id="upgrade-gems-bank">0</span> Gems</div>
+        </div>
+        <div class="upgrades-grid" id="upgrades-grid"></div>
+        <div class="modal-footer">
+          <button class="btn-primary" id="btn-upgrades-close">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM CONTROLS OVERLAY -->
+    <div id="screen-controls" class="overlay-screen hidden">
+      <div class="modal-card wide-modal">
+        <div class="modal-header">
+          <div>
+            <h2>⚙ Customize Controls</h2>
+            <p class="modal-sub">Click any binding below, then press a new key on your keyboard. Saved automatically.</p>
+          </div>
+          <button class="close-btn" id="btn-controls-x">✕</button>
+        </div>
+        <div class="controls-grid" id="controls-grid"></div>
+        <div class="modal-footer space-between">
+          <button class="btn-secondary" id="btn-controls-reset">↻ Reset to Defaults</button>
+          <button class="btn-primary" id="btn-controls-save">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="screen-pause" class="overlay-screen hidden">
+      <div class="modal-card">
+        <h2>Game Paused</h2>
+        <p class="modal-sub">Take a breath among the ancient leaves.</p>
+        <div class="stack-actions">
+          <button class="btn-primary" id="btn-resume">▶ Resume</button>
+          <button class="btn-secondary" id="btn-pause-upgrades">✦ Upgrade Shrine</button>
+          <button class="btn-secondary" id="btn-pause-bg">🖼 Load Custom Background</button>
+          <button class="btn-secondary" id="btn-pause-controls">⚙ Customize Controls</button>
+          <button class="btn-secondary" id="btn-restart-level">↻ Restart Stage</button>
+          <button class="btn-secondary" id="btn-pause-levels">🗺 Stage Select</button>
+          <button class="btn-ghost" id="btn-pause-title">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <div id="screen-complete" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div class="eyebrow" id="complete-eyebrow">STAGE CLEARED</div>
+        <h2 id="complete-title">Sunlit Emerald Glade</h2>
+        <div class="stars-display" id="complete-stars">★★★</div>
+        <div class="summary-grid" id="complete-stats"></div>
+        <ul class="summary-quests" id="complete-quests"></ul>
+        <div class="modal-footer row-actions">
+          <button class="btn-secondary" id="btn-complete-upgrades">✦ Upgrades</button>
+          <button class="btn-secondary" id="btn-complete-replay">↻ Replay</button>
+          <button class="btn-primary" id="btn-complete-next">Next Stage →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="screen-gameover" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div class="eyebrow danger-text">FALLEN IN THE RUINS</div>
+        <h2>The Forest Claims You</h2>
+        <p class="modal-sub" id="gameover-msg">Your spirit returns to the ancient shrine.</p>
+        <div class="summary-grid" id="gameover-stats"></div>
+        <div class="modal-footer row-actions">
+          <button class="btn-secondary" id="btn-gameover-levels">🗺 Stage Select</button>
+          <button class="btn-primary" id="btn-gameover-retry">↻ Try Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE TOUCH GAMEPAD (auto-shown on touch devices & toggleable via 📱) -->
+    <div id="touch-controls" class="hidden" aria-label="Touch Gamepad">
+      <div class="touch-left" id="touch-dpad">
+        <button class="touch-btn dpad-btn" data-action="left" aria-label="Move Left">◀</button>
+        <button class="touch-btn dpad-btn" data-action="right" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-right-cluster">
+        <div class="touch-mini-row">
+          <button class="touch-mini-btn" data-action="cycleWeapon" aria-label="Switch Weapon">🔄</button>
+          <button class="touch-mini-btn" data-action="ability1" aria-label="Shockwave">💥</button>
+          <button class="touch-mini-btn" data-action="ability2" aria-label="Chrono Mist">⏳</button>
+          <button class="touch-mini-btn" data-action="ability3" aria-label="Nature Mend">🌿</button>
+          <button class="touch-mini-btn" data-action="interact" aria-label="Interact">E</button>
+        </div>
+        <div class="touch-right">
+          <button class="touch-btn" data-action="dash" aria-label="Dash">⚡</button>
+          <button class="touch-btn accent" data-action="attack" aria-label="Attack">⚔</button>
+          <button class="touch-btn primary jump-btn" data-action="jump" aria-label="Jump">▲</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered classic scripts so index.html works seamlessly via file:// OR http:// -->
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
